@@ -1164,7 +1164,11 @@
     <section id="contacto">
       <div class="container">
         <span class="section-eyebrow">Estamos para ayudarte</span>
-        <h2>Contacto y ubicación</h2>
+        <h2>Contacto y ubicación</h2><form onsubmit="event.preventDefault();var n=document.getElementById('fn').value,c=document.getElementById('fc').value;window.open('https://wa.me/526623853080?text='+encodeURIComponent('Hola, soy '+n+'. Mi caso: '+c),'_blank')" style="max-width:560px;margin:28px auto;display:grid;gap:12px">
+<input id="fn" required placeholder="Tu nombre" style="padding:14px;border:1px solid #ddd;border-radius:10px;font:inherit">
+<textarea id="fc" required placeholder="Cuéntanos tu caso" rows="4" style="padding:14px;border:1px solid #ddd;border-radius:10px;font:inherit"></textarea>
+<button style="padding:15px;border:0;border-radius:10px;background:#25D366;color:#fff;font:inherit;font-weight:700;cursor:pointer">Enviar por WhatsApp</button></form>
+
 
         <div class="contact-grid">
           <div class="contact-card">
@@ -1245,7 +1249,7 @@
                   </svg>
                 </a>
 
-                <a class="social-row" href="https://www.facebook.com/search/top?q=Despacho%20Rivera%20asuntos%20jur%C3%ADdicos" target="_blank" rel="noopener" aria-label="Facebook Despacho Rivera asuntos jurídicos">
+                <a class="social-row" href="https://facebook.com/DespachoRiveraasuntosJuridicos" target="_blank" rel="noopener" aria-label="Facebook Despacho Rivera asuntos jurídicos">
                   <div class="social-left">
                     <span class="social-icon fb" aria-hidden="true">
                       <svg viewBox="0 0 24 24" fill="currentColor">
@@ -1346,7 +1350,7 @@
             <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
           </svg>
         </a>
-        <a href="https://www.facebook.com/search/top?q=Despacho%20Rivera%20asuntos%20jur%C3%ADdicos" target="_blank" rel="noopener" aria-label="Facebook">
+        <a href="https://facebook.com/DespachoRiveraasuntosJuridicos" target="_blank" rel="noopener" aria-label="Facebook">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.28-1.73 1.76-1.73z"/>
           </svg>
