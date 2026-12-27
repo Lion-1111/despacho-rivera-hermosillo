@@ -605,115 +605,7 @@
       flex: 1;
       display: flex;
       align-items: center;
-      padding: clamp(60px, 8vw, 102px) 0 clamp(32px, 4vw, 52px);
-    }
-
-    .hero-carousel-bar {
-      position: relative;
-      z-index: 2;
-      padding: 0 0 26px;
-    }
-
-    .hero-carousel-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .hero-dots {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .hero-dot {
-      position: relative;
-      width: 28px;
-      height: 4px;
-      border-radius: 999px;
-      border: 0;
-      padding: 0;
-      background: rgba(255, 255, 255, 0.28);
-      cursor: pointer;
-      overflow: hidden;
-      transition: width 0.3s ease, background 0.3s ease;
-    }
-
-    .hero-dot:hover {
-      background: rgba(255, 255, 255, 0.52);
-    }
-
-    .hero-dot.active {
-      width: 54px;
-      background: rgba(230, 201, 122, 0.35);
-    }
-
-    .hero-dot.active::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: var(--gold-text-dark);
-      transform-origin: left center;
-      animation: heroProgress 5.5s linear forwards;
-    }
-
-    .hero.paused .hero-dot.active::after {
-      animation-play-state: paused;
-    }
-
-    @keyframes heroProgress {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
-
-    .hero-caption {
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.72);
-      margin-left: 4px;
-    }
-
-    .hero-dots-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .hero-arrows {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .hero-arrow {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(6, 13, 27, 0.45);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      color: var(--white);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .hero-arrow:hover {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: var(--navy-deep);
-    }
-
-    .hero-arrow svg {
-      width: 17px;
-      height: 17px;
+      padding: clamp(60px, 8vw, 102px) 0 clamp(60px, 8vw, 96px);
     }
 
     .hero-content {
@@ -2477,10 +2369,6 @@
         height: 340px;
       }
 
-      .hero-caption {
-        display: none;
-      }
-
       .footer-grid {
         grid-template-columns: minmax(0, 1fr);
         gap: 28px;
@@ -2634,29 +2522,6 @@
                 </svg>
                 Consultar por WhatsApp
               </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-carousel-bar">
-        <div class="container">
-          <div class="hero-carousel-inner">
-            <div class="hero-dots-group">
-              <div class="hero-dots" id="heroDots" aria-label="Diapositivas"></div>
-              <span class="hero-caption" id="heroCaption">Defensa y justicia</span>
-            </div>
-            <div class="hero-arrows">
-              <button class="hero-arrow" type="button" id="heroPrev" aria-label="Imagen anterior">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m15 18-6-6 6-6"/>
-                </svg>
-              </button>
-              <button class="hero-arrow" type="button" id="heroNext" aria-label="Imagen siguiente">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m9 18 6-6-6-6"/>
-                </svg>
-              </button>
             </div>
           </div>
         </div>
@@ -3307,86 +3172,16 @@
       updateHeader();
       window.addEventListener('scroll', updateHeader, { passive: true });
 
-      // Hero background carousel with controls, progress bars, and touch swipe
-      const heroEl = document.getElementById('inicio');
-      const heroImgs = [...document.querySelectorAll('.hero-bg')];
-      const heroDotsWrap = document.getElementById('heroDots');
-      const heroCaptionEl = document.getElementById('heroCaption');
-      const heroPrev = document.getElementById('heroPrev');
-      const heroNext = document.getElementById('heroNext');
+      // Hero background crossfade (disabled for reduced motion)
+      const heroImgs = document.querySelectorAll('.hero-bg');
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const HERO_CAPTIONS = [
-        'Defensa y justicia',
-        'Experiencia jurídica',
-        'Contratos y trámites',
-        'Trato directo y claro'
-      ];
-
-      if (heroImgs.length > 0 && heroDotsWrap) {
+      if (heroImgs.length > 1 && !prefersReduced) {
         let heroIdx = 0;
-        let heroTimer = null;
-
-        const heroDots = heroImgs.map((_, i) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'hero-dot' + (i === 0 ? ' active' : '');
-          btn.setAttribute('aria-label', `Ver imagen ${i + 1}: ${HERO_CAPTIONS[i] || ''}`);
-          btn.addEventListener('click', () => goToHero(i));
-          heroDotsWrap.appendChild(btn);
-          return btn;
-        });
-
-        function restartDotAnimation(dot) {
-          dot.classList.remove('active');
-          void dot.offsetWidth;
-          dot.classList.add('active');
-        }
-
-        function goToHero(nextIdx) {
-          heroIdx = (nextIdx + heroImgs.length) % heroImgs.length;
-          heroImgs.forEach((im, i) => im.classList.toggle('on', i === heroIdx));
-          heroDots.forEach((d, i) => {
-            if (i === heroIdx) {
-              restartDotAnimation(d);
-            } else {
-              d.classList.remove('active');
-            }
-          });
-          if (heroCaptionEl) {
-            heroCaptionEl.textContent = HERO_CAPTIONS[heroIdx] || '';
-          }
-          startHeroTimer();
-        }
-
-        function startHeroTimer() {
-          clearInterval(heroTimer);
-          if (!prefersReduced) {
-            heroTimer = setInterval(() => goToHero(heroIdx + 1), 5500);
-          }
-        }
-
-        if (heroPrev) heroPrev.addEventListener('click', () => goToHero(heroIdx - 1));
-        if (heroNext) heroNext.addEventListener('click', () => goToHero(heroIdx + 1));
-
-        heroEl.addEventListener('mouseenter', () => {
-          heroEl.classList.add('paused');
-          clearInterval(heroTimer);
-        });
-        heroEl.addEventListener('mouseleave', () => {
-          heroEl.classList.remove('paused');
-          startHeroTimer();
-        });
-
-        let heroTouchX = 0;
-        heroEl.addEventListener('touchstart', (e) => {
-          heroTouchX = e.changedTouches[0].clientX;
-        }, { passive: true });
-        heroEl.addEventListener('touchend', (e) => {
-          const dx = e.changedTouches[0].clientX - heroTouchX;
-          if (Math.abs(dx) > 48) goToHero(heroIdx + (dx < 0 ? 1 : -1));
-        }, { passive: true });
-
-        startHeroTimer();
+        setInterval(() => {
+          heroImgs[heroIdx].classList.remove('on');
+          heroIdx = (heroIdx + 1) % heroImgs.length;
+          heroImgs[heroIdx].classList.add('on');
+        }, 5500);
       }
 
       // Mobile navigation drawer
