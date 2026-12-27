@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
       --navy-deep: #060d1b;
@@ -560,7 +561,7 @@
       background: var(--navy-deep);
       color: var(--white);
       overflow: hidden;
-      min-height: min(calc(100svh - var(--header-h)), 790px);
+      min-height: min(calc(100svh - var(--header-h)), 740px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -580,8 +581,8 @@
       object-fit: cover;
       object-position: center;
       opacity: 0;
-      transform: scale(1.04);
-      transition: opacity 1.1s ease, transform 7s ease;
+      transform: scale(1.06);
+      transition: opacity 1.15s ease, transform 7.5s ease-out;
     }
 
     .hero-bg.on {
@@ -604,7 +605,115 @@
       flex: 1;
       display: flex;
       align-items: center;
-      padding: clamp(56px, 8vw, 96px) 0 clamp(40px, 5vw, 64px);
+      padding: clamp(60px, 8vw, 102px) 0 clamp(32px, 4vw, 52px);
+    }
+
+    .hero-carousel-bar {
+      position: relative;
+      z-index: 2;
+      padding: 0 0 26px;
+    }
+
+    .hero-carousel-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-dot {
+      position: relative;
+      width: 28px;
+      height: 4px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      overflow: hidden;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .hero-dot:hover {
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .hero-dot.active {
+      width: 54px;
+      background: rgba(230, 201, 122, 0.35);
+    }
+
+    .hero-dot.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--gold-text-dark);
+      transform-origin: left center;
+      animation: heroProgress 5.5s linear forwards;
+    }
+
+    .hero.paused .hero-dot.active::after {
+      animation-play-state: paused;
+    }
+
+    @keyframes heroProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .hero-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.72);
+      margin-left: 4px;
+    }
+
+    .hero-dots-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-arrows {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-arrow {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(6, 13, 27, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hero-arrow:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--navy-deep);
+    }
+
+    .hero-arrow svg {
+      width: 17px;
+      height: 17px;
     }
 
     .hero-content {
@@ -1448,6 +1557,54 @@
       margin-top: 2px;
     }
 
+    .form-privacy a {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(184, 145, 47, 0.65);
+      text-underline-offset: 2px;
+    }
+
+    .form-privacy a:hover {
+      color: var(--gold-text-light);
+    }
+
+    .privacy-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.45;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .privacy-consent input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 2px 0 0;
+      accent-color: var(--navy);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .privacy-consent a {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(184, 145, 47, 0.65);
+      text-underline-offset: 2px;
+    }
+
+    .privacy-consent a:hover {
+      color: var(--gold-text-light);
+    }
+
+    .field.invalid .privacy-consent {
+      color: var(--danger);
+    }
+
     .form-actions {
       display: flex;
       flex-wrap: wrap;
@@ -1672,19 +1829,94 @@
 
     .map-canvas {
       position: relative;
-      min-height: 480px;
-      background: #dfe4ea;
+      background: #e5e9ee;
       display: flex;
       flex-direction: column;
+      z-index: 1;
+      min-width: 0;
     }
 
-    .map-canvas iframe {
-      flex: 1;
+    .map-frame-box {
+      position: relative;
       width: 100%;
-      min-height: 480px;
+      height: 480px;
+      background: #dfe4ea;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    #officeMap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
       height: 100%;
-      border: 0;
+      z-index: 1;
+      background: #dfe4ea;
+    }
+
+    .rivera-pin {
+      width: 34px;
+      height: 34px;
+      border-radius: 50% 50% 50% 0;
+      background: var(--navy);
+      border: 2.5px solid var(--gold);
+      transform: rotate(-45deg);
+      box-shadow: 0 8px 18px rgba(6, 13, 27, 0.42);
+      display: grid;
+      place-items: center;
+    }
+
+    .rivera-pin::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold-text-dark);
+      transform: rotate(45deg);
+    }
+
+    .leaflet-popup-content-wrapper {
+      border-radius: var(--radius-xs);
+      font-family: var(--font-sans);
+      box-shadow: 0 12px 30px rgba(6, 13, 27, 0.22);
+    }
+
+    .map-popup {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+      min-width: 190px;
+    }
+
+    .map-popup strong {
       display: block;
+      font-family: var(--font-display);
+      font-size: 19px;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .map-popup a {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--gold-text-light);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .map-popup a:hover {
+      text-decoration: underline;
+    }
+
+    .map-noscript {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--navy);
+      font-size: 14px;
     }
 
     .map-fallback-bar {
@@ -1836,6 +2068,19 @@
       gap: 10px 24px;
       font-size: 12.5px;
       color: rgba(255, 255, 255, 0.54);
+    }
+
+    .footer-bottom a {
+      color: rgba(255, 255, 255, 0.78);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(212, 173, 73, 0.45);
+      padding-bottom: 1px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .footer-bottom a:hover {
+      color: var(--gold-text-dark);
+      border-color: var(--gold-text-dark);
     }
 
     /* Practice Area Detail Modal */
@@ -2109,9 +2354,8 @@
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       }
 
-      .map-canvas,
-      .map-canvas iframe {
-        min-height: 360px;
+      .map-frame-box {
+        height: 380px;
       }
 
       .process-grid {
@@ -2229,9 +2473,12 @@
         flex: none;
       }
 
-      .map-canvas,
-      .map-canvas iframe {
-        min-height: 300px;
+      .map-frame-box {
+        height: 340px;
+      }
+
+      .hero-caption {
+        display: none;
       }
 
       .footer-grid {
@@ -2363,9 +2610,10 @@
     <!-- Hero -->
     <section class="hero" id="inicio">
       <div class="hero-bg-wrap" aria-hidden="true">
-        <img class="hero-bg on" src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1800" alt="">
-        <img class="hero-bg" src="https://images.unsplash.com/photo-1505664194779-8beaceb93744?w=1800" alt="">
-        <img class="hero-bg" src="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=1800" alt="">
+        <img class="hero-bg on" src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1800&amp;q=80&amp;auto=format&amp;fit=crop" alt="">
+        <img class="hero-bg" src="https://images.unsplash.com/photo-1505664194779-8beaceb93744?w=1800&amp;q=80&amp;auto=format&amp;fit=crop" alt="">
+        <img class="hero-bg" src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=1800&amp;q=80&amp;auto=format&amp;fit=crop" alt="">
+        <img class="hero-bg" src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1800&amp;q=80&amp;auto=format&amp;fit=crop" alt="">
       </div>
       <div class="hero-scrim" aria-hidden="true"></div>
 
@@ -2391,20 +2639,24 @@
         </div>
       </div>
 
-      <div class="hero-strip">
+      <div class="hero-carousel-bar">
         <div class="container">
-          <div class="hero-strip-grid">
-            <div class="hero-fact">
-              <span class="hero-fact-label">Titular del despacho</span>
-              <span class="hero-fact-value">Lic. Víctor Hugo Rivera Barrios</span>
+          <div class="hero-carousel-inner">
+            <div class="hero-dots-group">
+              <div class="hero-dots" id="heroDots" aria-label="Diapositivas"></div>
+              <span class="hero-caption" id="heroCaption">Defensa y justicia</span>
             </div>
-            <div class="hero-fact">
-              <span class="hero-fact-label">Oficina en Hermosillo</span>
-              <a class="hero-fact-value" href="#ubicacion">Blvd. Quiroga #114, Col. El Llanito</a>
-            </div>
-            <div class="hero-fact">
-              <span class="hero-fact-label">Teléfono / WhatsApp</span>
-              <a class="hero-fact-value" href="https://wa.me/526623853080" target="_blank" rel="noopener">662 385 3080</a>
+            <div class="hero-arrows">
+              <button class="hero-arrow" type="button" id="heroPrev" aria-label="Imagen anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <button class="hero-arrow" type="button" id="heroNext" aria-label="Imagen siguiente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </button>
             </div>
           </div>
         </div>
@@ -2802,8 +3054,16 @@
                       <rect x="3" y="11" width="18" height="11" rx="2"/>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
-                    <span>Tu información se trata con discreción y no se almacena en este sitio; al enviar se abre tu WhatsApp o correo con el mensaje listo para el despacho.</span>
+                    <span>Tu información se trata con discreción y no se almacena en este sitio; al enviar se abre tu WhatsApp o correo con el mensaje listo. Consulta nuestro <a href="aviso-de-privacidad.html">Aviso de Privacidad</a>.</span>
                   </div>
+                </div>
+
+                <div class="field field-full" id="fieldPrivacidad">
+                  <label class="privacy-consent" for="aceptoPrivacidad">
+                    <input type="checkbox" id="aceptoPrivacidad" name="aceptoPrivacidad" required>
+                    <span>He leído y acepto el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> para que Despacho Rivera atienda mi consulta. <span class="req" aria-hidden="true">*</span></span>
+                  </label>
+                  <span class="field-error" id="errPrivacidad">Debes aceptar el Aviso de Privacidad para continuar.</span>
                 </div>
               </div>
 
@@ -2912,14 +3172,9 @@
           </div>
 
           <div class="map-canvas">
-            <iframe
-              id="officeMap"
-              title="Mapa de ubicación de Despacho Rivera en Blvd. Quiroga #114, Col. El Llanito, Hermosillo, Sonora"
-              src="https://maps.google.com/maps?q=Blvd.+Antonio+Quiroga+114,+El+Llanito,+Hermosillo,+Sonora&amp;t=m&amp;z=16&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen>
-            </iframe>
+            <div class="map-frame-box">
+              <div id="officeMap" role="region" aria-label="Mapa interactivo de Despacho Rivera en Blvd. Quiroga #114, Col. El Llanito, Hermosillo, Sonora"></div>
+            </div>
             <div class="map-fallback-bar">
               <span>Blvd. Antonio Quiroga 114, Col. El Llanito, Hermosillo, Son.</span>
               <a href="https://www.google.com/maps/search/?api=1&amp;query=Despacho+Rivera+Blvd+Quiroga+114+Hermosillo" target="_blank" rel="noopener">Ver mapa completo →</a>
@@ -2952,6 +3207,7 @@
             <li><a href="#proceso">Cómo trabajamos</a></li>
             <li><a href="#contacto">Formulario de consulta</a></li>
             <li><a href="#ubicacion">Ubicación y mapa</a></li>
+            <li><a href="aviso-de-privacidad.html">Aviso de Privacidad</a></li>
           </ul>
         </div>
 
@@ -2984,8 +3240,8 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 Despacho Rivera · Asuntos Jurídicos</span>
-        <span>Lic. Víctor Hugo Rivera Barrios · Hermosillo, Sonora</span>
+        <span>© 2026 Despacho Rivera · Asuntos Jurídicos · Hermosillo, Sonora</span>
+        <span>Lic. Víctor Hugo Rivera Barrios · <a href="aviso-de-privacidad.html">Aviso de Privacidad</a></span>
       </div>
     </div>
   </footer>
@@ -3033,6 +3289,7 @@
     </svg>
   </a>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     (function () {
       'use strict';
@@ -3050,16 +3307,86 @@
       updateHeader();
       window.addEventListener('scroll', updateHeader, { passive: true });
 
-      // Hero background crossfade (disabled for reduced motion)
-      const heroImgs = document.querySelectorAll('.hero-bg');
+      // Hero background carousel with controls, progress bars, and touch swipe
+      const heroEl = document.getElementById('inicio');
+      const heroImgs = [...document.querySelectorAll('.hero-bg')];
+      const heroDotsWrap = document.getElementById('heroDots');
+      const heroCaptionEl = document.getElementById('heroCaption');
+      const heroPrev = document.getElementById('heroPrev');
+      const heroNext = document.getElementById('heroNext');
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (heroImgs.length > 1 && !prefersReduced) {
-        let idx = 0;
-        setInterval(() => {
-          heroImgs[idx].classList.remove('on');
-          idx = (idx + 1) % heroImgs.length;
-          heroImgs[idx].classList.add('on');
-        }, 5500);
+      const HERO_CAPTIONS = [
+        'Defensa y justicia',
+        'Experiencia jurídica',
+        'Contratos y trámites',
+        'Trato directo y claro'
+      ];
+
+      if (heroImgs.length > 0 && heroDotsWrap) {
+        let heroIdx = 0;
+        let heroTimer = null;
+
+        const heroDots = heroImgs.map((_, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'hero-dot' + (i === 0 ? ' active' : '');
+          btn.setAttribute('aria-label', `Ver imagen ${i + 1}: ${HERO_CAPTIONS[i] || ''}`);
+          btn.addEventListener('click', () => goToHero(i));
+          heroDotsWrap.appendChild(btn);
+          return btn;
+        });
+
+        function restartDotAnimation(dot) {
+          dot.classList.remove('active');
+          void dot.offsetWidth;
+          dot.classList.add('active');
+        }
+
+        function goToHero(nextIdx) {
+          heroIdx = (nextIdx + heroImgs.length) % heroImgs.length;
+          heroImgs.forEach((im, i) => im.classList.toggle('on', i === heroIdx));
+          heroDots.forEach((d, i) => {
+            if (i === heroIdx) {
+              restartDotAnimation(d);
+            } else {
+              d.classList.remove('active');
+            }
+          });
+          if (heroCaptionEl) {
+            heroCaptionEl.textContent = HERO_CAPTIONS[heroIdx] || '';
+          }
+          startHeroTimer();
+        }
+
+        function startHeroTimer() {
+          clearInterval(heroTimer);
+          if (!prefersReduced) {
+            heroTimer = setInterval(() => goToHero(heroIdx + 1), 5500);
+          }
+        }
+
+        if (heroPrev) heroPrev.addEventListener('click', () => goToHero(heroIdx - 1));
+        if (heroNext) heroNext.addEventListener('click', () => goToHero(heroIdx + 1));
+
+        heroEl.addEventListener('mouseenter', () => {
+          heroEl.classList.add('paused');
+          clearInterval(heroTimer);
+        });
+        heroEl.addEventListener('mouseleave', () => {
+          heroEl.classList.remove('paused');
+          startHeroTimer();
+        });
+
+        let heroTouchX = 0;
+        heroEl.addEventListener('touchstart', (e) => {
+          heroTouchX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        heroEl.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - heroTouchX;
+          if (Math.abs(dx) > 48) goToHero(heroIdx + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+
+        startHeroTimer();
       }
 
       // Mobile navigation drawer
@@ -3304,23 +3631,100 @@
         }, 2500);
       });
 
-      // Map view switcher (Road / Satellite)
-      const officeMap = document.getElementById('officeMap');
+      // Interactive Leaflet map (Road & Satellite) — avoids iframe DPR/viewport clipping bugs
+      const mapEl = document.getElementById('officeMap');
       const mapModeBtns = document.querySelectorAll('.map-mode-btn');
-      mapModeBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.mapMode;
-          const nextSrc = `https://maps.google.com/maps?q=${MAP_QUERY}&t=${mode}&z=16&ie=UTF8&iwloc=&output=embed`;
-          if (officeMap.src !== nextSrc) {
-            officeMap.src = nextSrc;
+      const OFFICE_COORDS = [29.0899981, -111.022146];
+      const DIRECTIONS_URL = 'https://www.google.com/maps/dir/?api=1&destination=Blvd.+Antonio+Quiroga+114,+El+Llanito,+Hermosillo,+Sonora';
+
+      if (mapEl && typeof window.L !== 'undefined') {
+        const map = L.map(mapEl, {
+          center: OFFICE_COORDS,
+          zoom: 16,
+          scrollWheelZoom: false,
+          zoomControl: true
+        });
+
+        const streetLayer = L.tileLayer(
+          'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20
           }
-          mapModeBtns.forEach((other) => {
-            const active = other === btn;
-            other.classList.toggle('active', active);
-            other.setAttribute('aria-pressed', String(active));
+        );
+
+        const satelliteGroup = L.layerGroup([
+          L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+              attribution: '&copy; Esri, Maxar, Earthstar Geographics',
+              maxZoom: 19
+            }
+          ),
+          L.tileLayer(
+            'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, opacity: 0.9 }
+          ),
+          L.tileLayer(
+            'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 19, opacity: 0.9 }
+          )
+        ]);
+
+        streetLayer.addTo(map);
+
+        const pinIcon = L.divIcon({
+          className: '',
+          html: '<div class="rivera-pin"></div>',
+          iconSize: [34, 34],
+          iconAnchor: [17, 34],
+          popupAnchor: [0, -34]
+        });
+
+        const marker = L.marker(OFFICE_COORDS, { icon: pinIcon }).addTo(map);
+        marker.bindPopup(
+          `<div class="map-popup">
+            <strong>Despacho Rivera</strong>
+            Blvd. Quiroga #114, Col. El Llanito<br>Hermosillo, Sonora · C.P. 83174<br>
+            <a href="${DIRECTIONS_URL}" target="_blank" rel="noopener">Cómo llegar en Google Maps →</a>
+          </div>`
+        );
+
+        function refreshMapSize() {
+          map.invalidateSize({ animate: false });
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(refreshMapSize);
+          ro.observe(mapEl);
+        }
+        window.addEventListener('resize', refreshMapSize);
+        window.addEventListener('load', refreshMapSize);
+        setTimeout(refreshMapSize, 150);
+        setTimeout(refreshMapSize, 600);
+
+        mapModeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.mapMode;
+            if (mode === 'k') {
+              if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+              if (!map.hasLayer(satelliteGroup)) satelliteGroup.addTo(map);
+            } else {
+              if (map.hasLayer(satelliteGroup)) map.removeLayer(satelliteGroup);
+              if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+            }
+            refreshMapSize();
+            mapModeBtns.forEach((other) => {
+              const active = other === btn;
+              other.classList.toggle('active', active);
+              other.setAttribute('aria-pressed', String(active));
+            });
           });
         });
-      });
+      } else if (mapEl) {
+        mapEl.innerHTML = `<div class="map-noscript"><div>No se pudo cargar el mapa interactivo.<br><a href="${DIRECTIONS_URL}" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline;">Abrir ubicación en Google Maps →</a></div></div>`;
+      }
 
       // Consultation form validation & submission
       const consultForm = document.getElementById('consultForm');
@@ -3340,7 +3744,8 @@
         telefono: { wrap: 'fieldTelefono', el: document.getElementById('telefono') },
         correo: { wrap: 'fieldCorreo', el: document.getElementById('correo') },
         area: { wrap: 'fieldArea', el: areaSelect },
-        mensaje: { wrap: 'fieldMensaje', el: document.getElementById('mensaje') }
+        mensaje: { wrap: 'fieldMensaje', el: document.getElementById('mensaje') },
+        privacidad: { wrap: 'fieldPrivacidad', el: document.getElementById('aceptoPrivacidad') }
       };
 
       let preparedMessage = '';
@@ -3356,7 +3761,7 @@
       }
 
       Object.values(fields).forEach(({ wrap, el }) => {
-        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+        const evt = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
         el.addEventListener(evt, () => {
           clearFieldError(wrap);
           formSummaryError.classList.remove('visible');
@@ -3379,18 +3784,21 @@
         const badCorreo = correoVal.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoVal);
         const badArea = areaVal.length === 0;
         const badMsg = msgVal.length < 12;
+        const badPrivacidad = !fields.privacidad.el.checked;
 
         setFieldError('fieldNombre', badNombre);
         setFieldError('fieldTelefono', badTel);
         setFieldError('fieldCorreo', badCorreo);
         setFieldError('fieldArea', badArea);
         setFieldError('fieldMensaje', badMsg);
+        setFieldError('fieldPrivacidad', badPrivacidad);
 
         if (badNombre) errors.push(fields.nombre.el);
         if (badTel) errors.push(fields.telefono.el);
         if (badCorreo) errors.push(fields.correo.el);
         if (badArea) errors.push(fields.area.el);
         if (badMsg) errors.push(fields.mensaje.el);
+        if (badPrivacidad) errors.push(fields.privacidad.el);
 
         if (errors.length > 0) {
           formSummaryError.textContent = 'Revisa los campos marcados en rojo antes de continuar.';
