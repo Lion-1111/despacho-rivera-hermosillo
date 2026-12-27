@@ -2581,27 +2581,6 @@
       z-index: 2;
     }
 
-    .intro-progress-wrap {
-      position: absolute;
-      left: 50%;
-      bottom: clamp(26px, 6vh, 52px);
-      transform: translateX(-50%);
-      width: min(320px, 68vw);
-      height: 2px;
-      z-index: 6;
-      background: rgba(230, 201, 122, 0.18);
-    }
-
-    .intro-progress-fill {
-      height: 100%;
-      width: 100%;
-      transform-origin: center center;
-      transform: scaleX(0);
-      background: linear-gradient(90deg, rgba(212, 173, 73, 0.2), #f6e2a2, rgba(212, 173, 73, 0.2));
-      box-shadow: 0 0 12px rgba(246, 226, 162, 0.78);
-      animation: introLoad 2.35s cubic-bezier(0.32, 0, 0.24, 1) forwards;
-    }
-
     /* Subtle depth settle on Hero as doors part */
     body.intro-active .hero-main {
       transform: scale(1.045);
@@ -2610,11 +2589,6 @@
 
     .hero-main {
       transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.95s ease;
-    }
-
-    @keyframes introLoad {
-      from { transform: scaleX(0); opacity: 0.6; }
-      to { transform: scaleX(1); opacity: 1; }
     }
 
     /* Glowing vertical seam blade firing down exact center of the balanza */
@@ -2698,7 +2672,6 @@
         <img class="scale-layer scale-pan-right" id="scalePanRight" src="img/intro-pan-right.webp" width="198" height="274" alt="">
         <img class="scale-layer scale-base" src="img/intro-base.webp" width="1280" height="1020" alt="">
       </div>
-      <div class="intro-progress-wrap"><div class="intro-progress-fill"></div></div>
     </div>
 
     <div class="intro-seam"></div>
@@ -3463,10 +3436,18 @@
 
           document.body.classList.add('no-scroll', 'intro-active');
 
-          // Exact damped harmonic balance physics for beam + both hanging pans
-          const BALANCE_MS = 2050;
-          const startTime = performance.now();
-          function applyScalePose(beamDeg, panDeg) {
+          // Coupled brass-beam + gravity-pendulum physics simulation
+          const BALANCE_MS = 2600;
+          const beamImgs = [...introOverlay.querySelectorAll('.scale-layer')];
+          let simStarted = false;
+          let lastTs = 0;
+          let elapsed = 0;
+          let beamAngle = 0;
+          let beamVel = 74; // Smooth initial dip right (clears book & gavel cleanly)
+          let panL = 0, panLVel = 0;
+          let panR = 0, panRVel = 0;
+
+          function applyScalePose(beamDeg, panLDeg, panRDeg) {
             if (!beamEl || !panLeftEl || !panRightEl) return;
             const rad = (beamDeg * Math.PI) / 180;
             const cos = Math.cos(rad);
@@ -3481,25 +3462,81 @@
             const rsy = (rdx * sin + rdy * cos) - rdy;
 
             beamEl.style.transform = `rotate(${beamDeg.toFixed(3)}deg)`;
-            panLeftEl.style.transform = `translate(${(lsx / 207 * 100).toFixed(3)}%, ${(lsy / 274 * 100).toFixed(3)}%) rotate(${panDeg.toFixed(3)}deg)`;
-            panRightEl.style.transform = `translate(${(rsx / 198 * 100).toFixed(3)}%, ${(rsy / 274 * 100).toFixed(3)}%) rotate(${(-panDeg * 0.88).toFixed(3)}deg)`;
+            // Both pans sway in the same gravity-driven direction with organic inertia lag
+            panLeftEl.style.transform = `translate(${(lsx / 207 * 100).toFixed(3)}%, ${(lsy / 274 * 100).toFixed(3)}%) rotate(${panLDeg.toFixed(3)}deg)`;
+            panRightEl.style.transform = `translate(${(rsx / 198 * 100).toFixed(3)}%, ${(rsy / 274 * 100).toFixed(3)}%) rotate(${panRDeg.toFixed(3)}deg)`;
+          }
+
+          function stepPhysics(dt) {
+            const subSteps = 3;
+            const h = dt / subSteps;
+            const wB = 5.9;   // Weighted courthouse brass period (~1.06s)
+            const zB = 0.16;  // Rich lingering swings before settling
+            const wP = 8.8;   // Hanging chain pendulum frequency
+            const zP = 0.22;  // Soft air damping on pans
+            for (let i = 0; i < subSteps; i++) {
+              const bAcc = -wB * wB * beamAngle - 2 * zB * wB * beamVel;
+              beamVel += bAcc * h;
+              beamAngle += beamVel * h;
+
+              // Both pans lag naturally behind beam acceleration
+              const pLAcc = -wP * wP * panL - 2 * zP * wP * panLVel + 0.62 * bAcc;
+              panLVel += pLAcc * h;
+              panL += panLVel * h;
+
+              const pRAcc = -wP * wP * panR - 2 * zP * wP * panRVel + 0.56 * bAcc;
+              panRVel += pRAcc * h;
+              panR += panRVel * h;
+            }
           }
 
           function animateScale(now) {
             if (introFinished) return;
-            const t = Math.min((now - startTime) / BALANCE_MS, 1);
-            if (t >= 1) {
-              applyScalePose(0, 0);
+            if (!lastTs) lastTs = now;
+            const rawDt = Math.min((now - lastTs) / 1000, 0.04);
+            lastTs = now;
+            elapsed += rawDt * 1000;
+
+            if (elapsed >= BALANCE_MS) {
+              applyScalePose(0, 0, 0);
               return;
             }
-            // Weighted brass scale settles smoothly into 0° justice equilibrium
-            const decay = Math.pow(1 - t, 2.35);
-            const beamDeg = -10.5 * Math.cos(t * Math.PI * 3.5) * decay;
-            const panDeg = 5.2 * Math.sin(t * Math.PI * 3.5 + 0.45) * decay;
-            applyScalePose(beamDeg, panDeg);
+
+            stepPhysics(rawDt);
+            // Smooth final settle into exact 0.00° equilibrium over last 520ms
+            let fade = 1;
+            const settleStart = BALANCE_MS - 520;
+            if (elapsed > settleStart) {
+              const u = (elapsed - settleStart) / 520;
+              fade = 1 - u * u * (3 - 2 * u);
+            }
+            applyScalePose(beamAngle * fade, panL * fade, panR * fade);
             rafId = requestAnimationFrame(animateScale);
           }
-          rafId = requestAnimationFrame(animateScale);
+
+          function startIntroSequence() {
+            if (simStarted || introFinished) return;
+            simStarted = true;
+            rafId = requestAnimationFrame(animateScale);
+            splitTimer = setTimeout(() => {
+              if (!introFinished) introOverlay.classList.add('splitting');
+            }, 2680);
+            openTimer = setTimeout(openIntroNow, 2940);
+          }
+
+          // Wait briefly for scale layers so the user sees the entire opening swing
+          const readyPromises = beamImgs.map((im) =>
+            im.complete
+              ? Promise.resolve()
+              : new Promise((res) => {
+                  im.addEventListener('load', res, { once: true });
+                  im.addEventListener('error', res, { once: true });
+                })
+          );
+          Promise.race([
+            Promise.all(readyPromises),
+            new Promise((res) => setTimeout(res, 550))
+          ]).then(startIntroSequence);
 
           function openIntroNow() {
             if (introFinished) return;
@@ -3507,7 +3544,7 @@
             cancelAnimationFrame(rafId);
             clearTimeout(splitTimer);
             clearTimeout(openTimer);
-            applyScalePose(0, 0);
+            applyScalePose(0, 0, 0);
             introOverlay.classList.add('splitting');
             requestAnimationFrame(() => {
               introOverlay.classList.add('opening');
@@ -3519,12 +3556,6 @@
             }, 1350);
           }
 
-          splitTimer = setTimeout(() => {
-            if (!introFinished) introOverlay.classList.add('splitting');
-          }, 2350);
-
-          openTimer = setTimeout(openIntroNow, 2600);
-
           introOverlay.addEventListener('click', openIntroNow);
           document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !introFinished) openIntroNow();
@@ -3533,7 +3564,7 @@
           // Safety unlock in case of background tab throttling
           setTimeout(() => {
             document.body.classList.remove('no-scroll', 'intro-active');
-          }, 4400);
+          }, 5200);
         }
       }
 
