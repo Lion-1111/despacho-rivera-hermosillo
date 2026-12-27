@@ -623,26 +623,6 @@
       max-width: 780px;
     }
 
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--gold-text-dark);
-      margin-bottom: 22px;
-    }
-
-    .hero-eyebrow::before {
-      content: "";
-      width: 34px;
-      height: 1px;
-      background: var(--gold-text-dark);
-      flex-shrink: 0;
-    }
-
     h1 {
       font-size: clamp(42px, 6.4vw, 78px);
       line-height: 1.02;
@@ -1472,42 +1452,6 @@
       color: var(--gold-text-light);
     }
 
-    .privacy-consent {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--ink);
-      line-height: 1.45;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .privacy-consent input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      margin: 2px 0 0;
-      accent-color: var(--navy);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .privacy-consent a {
-      color: var(--navy);
-      font-weight: 700;
-      text-decoration: underline;
-      text-decoration-color: rgba(184, 145, 47, 0.65);
-      text-underline-offset: 2px;
-    }
-
-    .privacy-consent a:hover {
-      color: var(--gold-text-light);
-    }
-
-    .field.invalid .privacy-consent {
-      color: var(--danger);
-    }
-
     .form-actions {
       display: flex;
       flex-wrap: wrap;
@@ -2167,6 +2111,28 @@
       right: max(18px, env(safe-area-inset-right));
       bottom: max(18px, env(safe-area-inset-bottom));
       z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .wa-float-label {
+      color: var(--wa);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      line-height: 1.1;
+      text-align: center;
+      text-shadow: 0 1px 6px rgba(6, 13, 27, 0.35), 0 0 10px rgba(255, 255, 255, 0.55);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .wa-float-icon {
+      position: relative;
       width: 54px;
       height: 54px;
       border-radius: 50%;
@@ -2174,15 +2140,34 @@
       color: var(--white);
       display: grid;
       place-items: center;
-      text-decoration: none;
-      box-shadow: 0 10px 26px rgba(31, 184, 90, 0.36);
-      border: 2px solid rgba(255, 255, 255, 0.9);
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 26px rgba(31, 184, 90, 0.38);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .wa-float:hover {
+    .wa-float-icon::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 2px solid rgba(31, 184, 90, 0.6);
+      animation: waPulse 2.2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes waPulse {
+      0% { transform: scale(1); opacity: 0.72; }
+      100% { transform: scale(1.36); opacity: 0; }
+    }
+
+    .wa-float:hover .wa-float-icon {
       transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 14px 32px rgba(31, 184, 90, 0.48);
+      box-shadow: 0 14px 32px rgba(31, 184, 90, 0.5);
+    }
+
+    .wa-float:hover .wa-float-label {
+      transform: translateY(-2px);
     }
 
     .wa-float svg {
@@ -2403,10 +2388,18 @@
       }
 
       .wa-float {
-        width: 50px;
-        height: 50px;
         right: 14px;
         bottom: max(14px, env(safe-area-inset-bottom));
+        gap: 5px;
+      }
+
+      .wa-float-label {
+        font-size: 9.5px;
+      }
+
+      .wa-float-icon {
+        width: 50px;
+        height: 50px;
       }
 
       .wa-float svg {
@@ -2800,8 +2793,7 @@
       <div class="hero-main">
         <div class="container">
           <div class="hero-content">
-            <span class="hero-eyebrow">Hermosillo, Sonora · Asuntos Jurídicos</span>
-            <h1>Defensa y asesoría legal, <em>clara</em> y sin vueltas.</h1>
+            <h1>Tu problema tiene <em>solución</em>. Nosotros te respaldamos.</h1>
             <p class="hero-lead">Lic. Víctor Hugo Rivera Barrios. Atención directa en asuntos penales, familiares, civiles, mercantiles, laborales y pensiones alimenticias.</p>
             <div class="hero-actions">
               <a class="btn btn-gold" href="#areas">
@@ -3211,16 +3203,8 @@
                       <rect x="3" y="11" width="18" height="11" rx="2"/>
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                     </svg>
-                    <span>Tu información se trata con discreción y no se almacena en este sitio; al enviar se abre tu WhatsApp o correo con el mensaje listo. Consulta nuestro <a href="aviso-de-privacidad.html">Aviso de Privacidad</a>.</span>
+                    <span>Al enviar aceptas nuestro <a href="aviso-de-privacidad.html">Aviso de Privacidad</a>. Tu información no se almacena en este sitio; solo se abre en tu WhatsApp o correo.</span>
                   </div>
-                </div>
-
-                <div class="field field-full" id="fieldPrivacidad">
-                  <label class="privacy-consent" for="aceptoPrivacidad">
-                    <input type="checkbox" id="aceptoPrivacidad" name="aceptoPrivacidad" required>
-                    <span>He leído y acepto el <a href="aviso-de-privacidad.html" target="_blank" rel="noopener">Aviso de Privacidad</a> para que Despacho Rivera atienda mi consulta. <span class="req" aria-hidden="true">*</span></span>
-                  </label>
-                  <span class="field-error" id="errPrivacidad">Debes aceptar el Aviso de Privacidad para continuar.</span>
                 </div>
               </div>
 
@@ -3440,10 +3424,13 @@
   </div>
 
   <!-- Floating WhatsApp Button -->
-  <a class="wa-float" href="https://wa.me/526623853080" target="_blank" rel="noopener" aria-label="Mandar WhatsApp a Despacho Rivera">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.31-1.95 1.39-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.23.57.35.08.13.08.73-.16 1.41z"/>
-    </svg>
+  <a class="wa-float" href="https://wa.me/526623853080" target="_blank" rel="noopener" aria-label="Atención inmediata por WhatsApp con Despacho Rivera">
+    <span class="wa-float-label">Atención inmediata</span>
+    <span class="wa-float-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.31-1.95 1.39-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.38.79-.38h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.12 1.35 2.42 1.5.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.23.57.35.08.13.08.73-.16 1.41z"/>
+      </svg>
+    </span>
   </a>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -3925,8 +3912,7 @@
         telefono: { wrap: 'fieldTelefono', el: document.getElementById('telefono') },
         correo: { wrap: 'fieldCorreo', el: document.getElementById('correo') },
         area: { wrap: 'fieldArea', el: areaSelect },
-        mensaje: { wrap: 'fieldMensaje', el: document.getElementById('mensaje') },
-        privacidad: { wrap: 'fieldPrivacidad', el: document.getElementById('aceptoPrivacidad') }
+        mensaje: { wrap: 'fieldMensaje', el: document.getElementById('mensaje') }
       };
 
       let preparedMessage = '';
@@ -3942,7 +3928,7 @@
       }
 
       Object.values(fields).forEach(({ wrap, el }) => {
-        const evt = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+        const evt = el.tagName === 'SELECT' ? 'change' : 'input';
         el.addEventListener(evt, () => {
           clearFieldError(wrap);
           formSummaryError.classList.remove('visible');
@@ -3965,21 +3951,18 @@
         const badCorreo = correoVal.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correoVal);
         const badArea = areaVal.length === 0;
         const badMsg = msgVal.length < 12;
-        const badPrivacidad = !fields.privacidad.el.checked;
 
         setFieldError('fieldNombre', badNombre);
         setFieldError('fieldTelefono', badTel);
         setFieldError('fieldCorreo', badCorreo);
         setFieldError('fieldArea', badArea);
         setFieldError('fieldMensaje', badMsg);
-        setFieldError('fieldPrivacidad', badPrivacidad);
 
         if (badNombre) errors.push(fields.nombre.el);
         if (badTel) errors.push(fields.telefono.el);
         if (badCorreo) errors.push(fields.correo.el);
         if (badArea) errors.push(fields.area.el);
         if (badMsg) errors.push(fields.mensaje.el);
-        if (badPrivacidad) errors.push(fields.privacidad.el);
 
         if (errors.length > 0) {
           formSummaryError.textContent = 'Revisa los campos marcados en rojo antes de continuar.';
